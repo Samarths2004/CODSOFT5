@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe AI</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right,#4facfe,#00f2fe);
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+
+h1{
+    margin-top:20px;
+    color:white;
+}
+
+#gameBoard{
+    width:320px;
+    margin:30px auto;
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    grid-gap:10px;
+}
+
+.cell{
+    width:100px;
+    height:100px;
+    background:white;
+    font-size:40px;
+    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.cell:hover{
+    background:#f0f0f0;
+    transform:scale(1.05);
+}
+
+#status{
+    font-size:24px;
+    color:white;
+    margin-top:20px;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 20px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#222;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:black;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Tic-Tac-Toe AI</h1>
+
+<div id="status">Your Turn (X)</div>
+
+<div id="gameBoard"></div>
+
+<button onclick="restartGame()">Restart Game</button>
+
+<script>
+
+const board = ["","","","","","","","",""];
+let gameOver = false;
+
+const gameBoard = document.getElementById("gameBoard");
+const statusText = document.getElementById("status");
+
+
+// Create board
+function createBoard(){
+
+    gameBoard.innerHTML = "";
+
+    board.forEach((cell,index)=>{
+
+        const div = document.createElement("div");
+
+        div.classList.add("cell");
+
+        div.innerText = cell;
+
+        div.addEventListener("click",()=>playerMove(index));
+
+        gameBoard.appendChild(div);
+    });
+}
+
+
+// Player move
+function playerMove(index){
+
+    if(board[index] !== "" || gameOver){
+        return;
+    }
+
+    board[index] = "X";
+
+    createBoard();
+
+    if(checkWinner("X")){
+        statusText.innerText = " You Win!";
+        gameOver = true;
+        return;
+    }
+
+    if(isDraw()){
+        statusText.innerText = "Match Draw!";
+        gameOver = true;
+        return;
+    }
+
+    statusText.innerText = "AI Thinking...";
+
+    setTimeout(aiMove,500);
+}
+
+
+// AI move using minimax
+function aiMove(){
+
+    let bestScore = -Infinity;
+    let move;
+
+    for(let i=0;i<9;i++){
+
+        if(board[i] === ""){
+
+            board[i] = "O";
+
+            let score = minimax(board,false);
+
+            board[i] = "";
+
+            if(score > bestScore){
+                bestScore = score;
+                move = i;
+            }
+        }
+    }
+
+    board[move] = "O";
+
+    createBoard();
+
+    if(checkWinner("O")){
+        statusText.innerText = " AI Wins!";
+        gameOver = true;
+        return;
+    }
+
+    if(isDraw()){
+        statusText.innerText = " Match Draw!";
+        gameOver = true;
+        return;
+    }
+
+    statusText.innerText = "Your Turn (X)";
+}
+
+
+// Minimax algorithm
+function minimax(newBoard,isMaximizing){
+
+    if(checkWinner("O")) return 1;
+
+    if(checkWinner("X")) return -1;
+
+    if(isDraw()) return 0;
+
+    if(isMaximizing){
+
+        let bestScore = -Infinity;
+
+        for(let i=0;i<9;i++){
+
+            if(newBoard[i] === ""){
+
+                newBoard[i] = "O";
+
+                let score = minimax(newBoard,false);
+
+                newBoard[i] = "";
+
+                bestScore = Math.max(score,bestScore);
+            }
+        }
+
+        return bestScore;
+
+    }else{
+
+        let bestScore = Infinity;
+
+        for(let i=0;i<9;i++){
+
+            if(newBoard[i] === ""){
+
+                newBoard[i] = "X";
+
+                let score = minimax(newBoard,true);
+
+                newBoard[i] = "";
+
+                bestScore = Math.min(score,bestScore);
+            }
+        }
+
+        return bestScore;
+    }
+}
+
+
+// Check winner
+function checkWinner(player){
+
+    const patterns = [
+
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6]
+
+    ];
+
+    return patterns.some(pattern=>{
+
+        return pattern.every(index=>board[index] === player);
+
+    });
+}
+
+
+// Draw check
+function isDraw(){
+
+    return board.every(cell => cell !== "");
+
+}
+
+
+// Restart game
+function restartGame(){
+
+    for(let i=0;i<9;i++){
+
+        board[i] = "";
+
+    }
+
+    gameOver = false;
+
+    statusText.innerText = "Your Turn (X)";
+
+    createBoard();
+}
+
+
+// Start game
+createBoard();
+
+</script>
+
+</body>
+</html>
